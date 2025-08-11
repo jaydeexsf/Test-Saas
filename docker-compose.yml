@@ -1,0 +1,70 @@
+version: "3.9"
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+  minio:
+    image: minio/minio:latest
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+  backend:
+    build: ./backend
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      MONGO_URI: mongodb://mongo:27017/credentialguard
+      CORS_ORIGINS: http://localhost:5173
+      JWT_ACCESS_SECRET: access_secret
+      JWT_REFRESH_SECRET: refresh_secret
+      JWT_ACCESS_TTL: 900
+      JWT_REFRESH_TTL: 2592000
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      QUEUE_PREFIX: cg
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_API_URL: ${DEEPSEEK_API_URL:-https://api.deepseek.com/v1/chat/completions}
+    depends_on:
+      - mongo
+      - redis
+    ports:
+      - "4000:4000"
+  worker:
+    build: ./worker
+    environment:
+      NODE_ENV: development
+      MONGO_URI: mongodb://mongo:27017/credentialguard
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      QUEUE_PREFIX: cg
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_API_URL: ${DEEPSEEK_API_URL:-https://api.deepseek.com/v1/chat/completions}
+    depends_on:
+      - mongo
+      - redis
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_URL: http://localhost:4000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+volumes:
+  mongo_data:
+  minio_data:
+
+

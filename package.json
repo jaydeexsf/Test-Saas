@@ -1,0 +1,19 @@
+{
+  "name": "credentialguard",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "backend",
+    "frontend",
+    "worker"
+  ],
+  "scripts": {
+    "build": "npm run -w backend build && npm run -w frontend build && npm run -w worker build",
+    "dev": "docker compose up --build",
+    "lint": "npm run -w backend lint && npm run -w frontend lint && npm run -w worker lint",
+    "typecheck": "npm run -w backend typecheck && npm run -w frontend typecheck && npm run -w worker typecheck",
+    "test": "npm run -w backend test && npm run -w frontend test && npm run -w worker test"
+  }
+}
+
+
